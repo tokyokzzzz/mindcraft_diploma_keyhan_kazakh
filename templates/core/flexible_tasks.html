@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+{% block title %}{{ T.flex_title }} — MindCraft{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="page-heading"><i class="bi bi-list-check"></i> {{ T.flex_title }}</h1>
+    <p class="page-subheading">{{ T.flex_subtitle }}</p>
+
+    <div class="row g-4">
+        <!-- Add form -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">{{ T.flex_add_header }}</div>
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label">{{ T.flex_label_title }}</label>
+                            {{ form.title }}
+                            {% if form.title.errors %}<div class="text-danger" style="font-size:0.82rem;">{{ form.title.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">{{ T.flex_label_desc }}</label>
+                            {{ form.description }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">{{ T.flex_label_daily_cap }}</label>
+                            {{ form.daily_cap_hours }}
+                            <div class="form-text">{{ T.flex_daily_cap_hint }}</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">{{ T.flex_label_urgency }}</label>
+                            {{ form.urgency }}
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col">
+                                <label class="form-label">{{ T.flex_label_start_date }}</label>
+                                {{ form.start_date }}
+                            </div>
+                            <div class="col">
+                                <label class="form-label">{{ T.flex_label_deadline }}</label>
+                                {{ form.deadline }}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">{{ T.flex_label_preferred }}</label>
+                            {{ form.preferred_times }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                {{ T.flex_label_allowed_days }}
+                                <small class="text-muted">({{ T.flex_label_all_days }})</small>
+                            </label>
+                            <div class="d-flex flex-wrap gap-2 mt-1">
+                                {% for checkbox in form.allowed_weekdays %}
+                                <div class="form-check form-check-inline me-0">
+                                    {{ checkbox.tag }}
+                                    <label class="form-check-label" for="{{ checkbox.id_for_label }}">
+                                        {{ checkbox.choice_label }}
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger py-2">{{ form.non_field_errors }}</div>
+                        {% endif %}
+
+                        <button type="submit" class="btn btn-primary w-100">{{ T.flex_add_btn }}</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Task list -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span>{{ T.flex_my_list }}</span>
+                    <a href="{% url 'schedule' %}" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-calendar2-week"></i> {{ T.flex_view_schedule }}
+                    </a>
+                </div>
+                <div class="card-body p-0">
+                    {% if tasks %}
+                    <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-3">{{ T.flex_col_title }}</th>
+                                <th>{{ T.flex_col_urgency }}</th>
+                                <th>{{ T.flex_col_hours }}</th>
+                                <th>{{ T.flex_col_deadline }}</th>
+                                <th>{{ T.flex_col_status }}</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for task in tasks %}
+                            <tr {% if task.completed %}class="table-success"{% endif %}>
+                                <td class="ps-3">
+                                    <strong>{{ task.title }}</strong>
+                                    {% if task.description %}
+                                    <div class="text-muted" style="font-size:0.82rem;">{{ task.description }}</div>
+                                    {% endif %}
+                                    {% if task.preferred_times != 'any' %}
+                                    <div style="font-size:0.78rem;" class="text-muted">
+                                        <i class="bi bi-clock"></i> {{ task.get_preferred_times_display }}
+                                    </div>
+                                    {% endif %}
+                                    {% if task.allowed_weekdays %}
+                                    <div style="font-size:0.78rem;" class="text-muted">
+                                        <i class="bi bi-calendar-week"></i> {{ task.get_allowed_weekdays_display }}
+                                    </div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge priority-{{ task.urgency }}">
+                                        {{ task.get_urgency_display }}
+                                    </span>
+                                </td>
+                                <td style="font-size:0.85rem;">
+                                    {{ task.daily_cap_hours }}{{ T.flex_per_day }}
+                                    {% if task.auto_days %}
+                                    <div class="text-muted" style="font-size:0.78rem;">
+                                        × {{ task.auto_days }} {{ T.flex_days_unit }} = {{ task.auto_total }}{{ T.flex_hours_unit }}
+                                    </div>
+                                    {% endif %}
+                                </td>
+                                <td style="font-size:0.85rem;">
+                                    {% if task.deadline %}{{ task.deadline|date:"d M Y" }}{% else %}&mdash;{% endif %}
+                                </td>
+                                <td>
+                                    <form method="post" action="{% url 'flexible_task_update_status' task.pk %}">
+                                        {% csrf_token %}
+                                        <select name="status" class="form-select form-select-sm"
+                                                style="width:auto;font-size:0.8rem;"
+                                                onchange="this.form.submit()">
+                                            {% for val, label in task.STATUS_CHOICES %}
+                                            <option value="{{ val }}" {% if task.status == val %}selected{% endif %}>
+                                                {{ label }}
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+                                    </form>
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-1">
+                                        {% if task.deadline %}
+                                        <form method="post" action="{% url 'generate_schedule' task.pk %}">
+                                            {% csrf_token %}
+                                            <button type="submit"
+                                                    class="btn btn-sm {% if task.session_count %}btn-warning{% else %}btn-success{% endif %}"
+                                                    title="{% if task.session_count %}{{ T.flex_regen_title }} ({{ task.session_count }} {{ T.flex_sessions_replaced }}){% else %}{{ T.flex_gen_title }}{% endif %}">
+                                                <i class="bi bi-cpu"></i>
+                                                {% if task.session_count %}{{ task.session_count }}{% endif %}
+                                            </button>
+                                        </form>
+                                        {% else %}
+                                        <button class="btn btn-sm btn-outline-secondary" disabled
+                                                title="{{ T.flex_need_deadline }}">
+                                            <i class="bi bi-cpu"></i>
+                                        </button>
+                                        {% endif %}
+
+                                        <form method="post" action="{% url 'flexible_task_delete' task.pk %}"
+                                              onsubmit="return confirm('{{ T.flex_delete_confirm }}')">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    </div>
+                    {% else %}
+                    <div class="p-4 text-center text-muted">
+                        <i class="bi bi-inbox" style="font-size:2rem;"></i>
+                        <p class="mt-2 mb-0">{{ T.flex_empty }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

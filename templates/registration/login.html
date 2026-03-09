@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Login — MindCraft{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <h2><i class="bi bi-mortarboard"></i> MindCraft</h2>
+        <p class="subtitle">Sign in to your account</p>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="username" class="form-label">Username</label>
+                <input type="text" id="username" name="username" class="form-control"
+                       placeholder="Enter your username" required autofocus>
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" id="password" name="password" class="form-control"
+                       placeholder="Enter your password" required>
+            </div>
+            <div class="d-grid mb-3">
+                <button type="submit" class="btn btn-primary">Sign In</button>
+            </div>
+            <p class="text-center mb-0" style="font-size: 0.9rem;">
+                Don't have an account?
+                <a href="{% url 'register' %}">Register here</a>
+            </p>
+        </form>
+    </div>
+</div>
+{% endblock %}

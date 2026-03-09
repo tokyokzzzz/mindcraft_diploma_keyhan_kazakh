@@ -1,0 +1,241 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ T.timer_title }} — MindCraft{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="page-heading"><i class="bi bi-stopwatch"></i> {{ T.timer_title }}</h1>
+    <p class="page-subheading">{{ T.timer_subtitle }}</p>
+
+    <div class="row g-4">
+
+        <!-- ── Timer column ── -->
+        <div class="col-lg-7">
+
+            <!-- Task context -->
+            {% if selected_task %}
+            <div class="card mb-3">
+                <div class="card-body py-2 px-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted" style="font-size:0.8rem;">{{ T.timer_working_on }}</span>
+                        <div class="fw-semibold">{{ selected_task.title }}</div>
+                    </div>
+                    <span class="badge priority-{{ selected_task.urgency }}">
+                        {{ selected_task.get_urgency_display }}
+                    </span>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Timer card -->
+            <div class="card text-center">
+                <div class="card-body py-4">
+
+                    <!-- Phase label -->
+                    <div class="timer-label mb-1" id="phaseLabel">{{ T.timer_phase_work }}</div>
+
+                    <!-- Session progress -->
+                    <div class="text-muted mb-3" id="sessionProgress"
+                         style="font-size:0.85rem;">{{ T.timer_session_lbl }} 1</div>
+
+                    <!-- Countdown -->
+                    <div class="timer-display" id="timerDisplay">25:00</div>
+
+                    <!-- Break notice (shown when on break) -->
+                    <div id="breakNotice"
+                         class="alert alert-info mt-3 mb-0 py-2"
+                         style="display:none; font-size:0.88rem;">
+                    </div>
+
+                    <!-- Controls -->
+                    <div class="mt-4 d-flex justify-content-center flex-wrap gap-2">
+                        <button class="btn btn-primary btn-lg px-4"
+                                id="startBtn" onclick="startTimer()">
+                            <i class="bi bi-play-fill"></i> {{ T.timer_btn_start }}
+                        </button>
+                        <button class="btn btn-outline-secondary btn-lg px-3"
+                                onclick="pauseTimer()">
+                            <i class="bi bi-pause-fill"></i> {{ T.timer_btn_pause }}
+                        </button>
+                        <button class="btn btn-outline-secondary btn-lg px-3"
+                                onclick="resetTimer()">
+                            <i class="bi bi-arrow-counterclockwise"></i> {{ T.timer_btn_reset }}
+                        </button>
+                        <button class="btn btn-outline-success btn-lg px-3"
+                                onclick="completeEarly()"
+                                title="{{ T.timer_btn_complete }}">
+                            <i class="bi bi-check-lg"></i> {{ T.timer_btn_complete }}
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats footer -->
+                <div class="card-footer text-muted" style="font-size:0.83rem;">
+                    {{ T.timer_footer_today }} <strong id="doneCount">{{ done_today.count }}</strong>
+                    &nbsp;|&nbsp;
+                    {{ T.timer_xp }} <strong id="xpDisplay">{{ profile.xp }}</strong>
+                    &nbsp;|&nbsp;
+                    {{ T.timer_level }} <strong id="levelDisplay">{{ profile.level }}</strong>
+                    &nbsp;|&nbsp;
+                    {{ T.timer_focus }} <strong id="minutesDisplay">{{ profile.total_pomodoro_minutes }}</strong>
+                </div>
+            </div>
+
+            <!-- Break mini-game (shown during break) -->
+            <div id="breakGamePanel" class="card mt-4" style="display:none;">
+                <div class="card-header" style="font-size:0.9rem;">
+                    <i class="bi bi-grid-3x3-gap"></i> {{ T.timer_game_title }}
+                    <span class="text-muted ms-2" style="font-size:0.8rem; font-weight:400;">
+                        {{ T.timer_game_no_xp }}
+                    </span>
+                </div>
+                <div class="card-body text-center py-3">
+                    <p id="tttStatus" class="text-muted mb-3" style="font-size:0.88rem;">
+                        {{ T.timer_ttt_your_turn }}
+                    </p>
+                    <div class="ttt-grid mx-auto mb-3">
+                        <button class="ttt-cell" id="ttt-cell-0" onclick="ttt_playerMove(0)"></button>
+                        <button class="ttt-cell" id="ttt-cell-1" onclick="ttt_playerMove(1)"></button>
+                        <button class="ttt-cell" id="ttt-cell-2" onclick="ttt_playerMove(2)"></button>
+                        <button class="ttt-cell" id="ttt-cell-3" onclick="ttt_playerMove(3)"></button>
+                        <button class="ttt-cell" id="ttt-cell-4" onclick="ttt_playerMove(4)"></button>
+                        <button class="ttt-cell" id="ttt-cell-5" onclick="ttt_playerMove(5)"></button>
+                        <button class="ttt-cell" id="ttt-cell-6" onclick="ttt_playerMove(6)"></button>
+                        <button class="ttt-cell" id="ttt-cell-7" onclick="ttt_playerMove(7)"></button>
+                        <button class="ttt-cell" id="ttt-cell-8" onclick="ttt_playerMove(8)"></button>
+                    </div>
+                    <div class="d-flex justify-content-center gap-4 mb-3"
+                         style="font-size:0.85rem;">
+                        <span>{{ T.timer_ttt_wins }}: <strong id="tttWins">0</strong></span>
+                        <span>{{ T.timer_ttt_draws }}: <strong id="tttDraws">0</strong></span>
+                        <span>{{ T.timer_ttt_losses }}: <strong id="tttLosses">0</strong></span>
+                    </div>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="ttt_reset()">
+                        <i class="bi bi-arrow-counterclockwise"></i> {{ T.timer_ttt_new_game }}
+                    </button>
+                </div>
+            </div>
+
+            <!-- Today's completed sessions -->
+            <div class="card mt-4">
+                <div class="card-header" style="font-size:0.9rem;">
+                    <i class="bi bi-check2-all"></i> {{ T.timer_sessions_header }}
+                </div>
+                <ul class="list-group list-group-flush" id="sessionLog">
+                    {% for s in done_today %}
+                    <li class="list-group-item" style="font-size:0.9rem;">
+                        <i class="bi bi-check-circle text-success"></i>
+                        {{ T.timer_work_session }} #{{ s.session_index }}
+                        {% if s.task %}&mdash; {{ s.task.title }}{% endif %}
+                        <span class="text-muted">
+                            {{ s.start_time|time:"H:i" }}–{{ s.end_time|time:"H:i" }}
+                            ({{ s.duration_minutes }} {{ T.timer_min }})
+                        </span>
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item text-muted" data-placeholder
+                        style="font-size:0.9rem;">
+                        {{ T.timer_no_sessions }}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+        </div>
+
+        <!-- ── Right column ── -->
+        <div class="col-lg-5">
+
+            <!-- Today's plan for selected task -->
+            {% if selected_task %}
+            <div class="card mb-4">
+                <div class="card-header" style="font-size:0.9rem;">
+                    <i class="bi bi-calendar-check"></i>
+                    «{{ selected_task.title }}» — {{ T.timer_today_plan }}
+                </div>
+                <div class="card-body p-0">
+                    <p class="px-3 pt-2 pb-1 text-muted mb-0" style="font-size:0.85rem;">
+                        {{ T.timer_done_from_plan }}
+                        <strong>{{ done_today.count }}</strong>
+                        {{ T.timer_see_log }}
+                    </p>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Manual log form -->
+            <div class="card">
+                <div class="card-header" style="font-size:0.9rem;">
+                    <i class="bi bi-journal-plus"></i> {{ T.timer_manual_header }}
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-3" style="font-size:0.84rem;">
+                        {{ T.timer_manual_desc }}
+                    </p>
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-2">
+                            <label class="form-label" style="font-size:0.85rem;">{{ T.timer_label_task }}</label>
+                            {{ form.task }}
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label" style="font-size:0.85rem;">{{ T.timer_label_date }}</label>
+                            {{ form.date }}
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col">
+                                <label class="form-label" style="font-size:0.85rem;">{{ T.timer_label_start }}</label>
+                                {{ form.start_time }}
+                            </div>
+                            <div class="col">
+                                <label class="form-label" style="font-size:0.85rem;">{{ T.timer_label_end }}</label>
+                                {{ form.end_time }}
+                            </div>
+                        </div>
+                        {{ form.session_index }}
+                        {{ form.completed }}
+                        {% if form.errors %}
+                        <div class="alert alert-danger py-2 mb-2" style="font-size:0.84rem;">
+                            {{ T.timer_form_errors }}
+                        </div>
+                        {% endif %}
+                        <button type="submit" class="btn btn-sm btn-primary w-100">
+                            <i class="bi bi-save"></i> {{ T.timer_save_btn }}
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{# Inject template variables and translation strings before loading timer.js #}
+<script>
+var scheduledSessions = {{ scheduled_today_json|safe }};
+var completeUrl       = "{% url 'complete_session_api' %}";
+var csrfToken         = "{{ csrf_token }}";
+var selectedTaskPk    = {% if selected_task %}{{ selected_task.pk }}{% else %}null{% endif %};
+
+var timerStrings = {
+    phaseWork:      "{{ T.timer_phase_work }}",
+    phaseShort:     "{{ T.timer_phase_short }}",
+    phaseLong:      "{{ T.timer_phase_long }}",
+    breakLongMsg:   "{{ T.timer_break_long_msg }}",
+    breakShortMsg:  "{{ T.timer_break_short_msg }}",
+    btnStart:       "{{ T.timer_btn_start }}",
+    btnRunning:     "{{ T.timer_btn_running }}",
+    btnOnBreak:     "{{ T.timer_btn_on_break }}",
+    btnResume:      "{{ T.timer_btn_resume }}",
+    btnStartBreak:  "{{ T.timer_btn_start_break }}",
+    workSession:    "{{ T.timer_work_session }}",
+    completedAt:    "{{ T.timer_completed_at }}",
+    min:            "{{ T.timer_min }}",
+    sessionLbl:     "{{ T.timer_session_lbl }}",
+};
+</script>
+<script src="{% static 'js/tictactoe.js' %}"></script>
+<script src="{% static 'js/timer.js' %}"></script>
+{% endblock %}

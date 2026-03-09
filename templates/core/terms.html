@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Пайдалану шарттары — MindCraft{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 720px;">
+
+    <h1 class="page-heading"><i class="bi bi-file-text"></i> Пайдалану шарттары</h1>
+    <p class="page-subheading">MindCraft платформасын пайдалану және деректерді өңдеу туралы ақпарат.</p>
+
+    <!-- Section 1 -->
+    <div class="card mb-3">
+        <div class="card-header">
+            <i class="bi bi-info-circle"></i> 1. Жүйенің мақсаты
+        </div>
+        <div class="card-body" style="font-size: 0.93rem; line-height: 1.7;">
+            <p class="mb-0">
+                MindCraft — студенттерге оқу тапсырмаларын жоспарлауға және уақытты тиімді пайдалануға
+                көмектесетін академиялық жоба. Жүйе Pomodoro таймері, кесте жасаушы және оқу аналитикасы
+                сияқты мүмкіндіктерді ұсынады. Бұл диплом жобасы оқу мақсатында жасалған.
+            </p>
+        </div>
+    </div>
+
+    <!-- Section 2 -->
+    <div class="card mb-3">
+        <div class="card-header">
+            <i class="bi bi-database"></i> 2. Жиналатын деректер
+        </div>
+        <div class="card-body" style="font-size: 0.93rem; line-height: 1.7;">
+            <p>Жүйе келесі деректерді сақтайды:</p>
+            <ul class="mb-0">
+                <li>Пайдаланушы аты және электрондық пошта мекенжайы (тіркелу кезінде)</li>
+                <li>Оқу тапсырмалары: тіркелген және икемді тапсырмалар</li>
+                <li>Pomodoro сессиялары: басталу/аяқталу уақыты, ұзақтығы, аяқталу белгісі</li>
+                <li>Гейміфикация деректері: XP, деңгей, күндік серия</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Section 3 -->
+    <div class="card mb-3">
+        <div class="card-header">
+            <i class="bi bi-graph-up"></i> 3. Деректерді пайдалану
+        </div>
+        <div class="card-body" style="font-size: 0.93rem; line-height: 1.7;">
+            <p class="mb-0">
+                Жиналған деректер жүйенің жұмысын қамтамасыз ету және болашақта жоспарлаушы
+                алгоритмін жетілдіру үшін пайдаланылуы мүмкін. Деректер сонымен қатар
+                академиялық зерттеу мақсатында — оқу белсенділігі үлгілерін талдау үшін
+                пайдаланылуы мүмкін. Барлық талдау жалпыланған түрде жүргізіледі.
+            </p>
+        </div>
+    </div>
+
+    <!-- Section 4 -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="bi bi-shield-check"></i> 4. Құпиялылық
+        </div>
+        <div class="card-body" style="font-size: 0.93rem; line-height: 1.7;">
+            <p class="mb-0">
+                Жеке деректер үшінші тараптармен ортақ пайдаланылмайды және жариялы түрде
+                таратылмайды. Жүйе оқу мақсатында жасалған академиялық прототип болып
+                табылады. Деректер тек осы платформа шеңберінде қолданылады.
+            </p>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2">
+        <a href="{% url 'register' %}" class="btn btn-primary">
+            <i class="bi bi-arrow-left"></i> Тіркелуге оралу
+        </a>
+    </div>
+
+</div>
+{% endblock %}

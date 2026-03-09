@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block title %}{{ T.fixed_title }} — MindCraft{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="page-heading"><i class="bi bi-pin-angle"></i> {{ T.fixed_title }}</h1>
+    <p class="page-subheading">{{ T.fixed_subtitle }}</p>
+
+    <div class="row g-4">
+        <!-- Add form -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">{{ T.fixed_add_header }}</div>
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="{{ form.title.id_for_label }}" class="form-label">{{ T.fixed_label_title }}</label>
+                            {{ form.title }}
+                            {% if form.title.errors %}
+                            <div class="text-danger" style="font-size:0.82rem;">{{ form.title.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">{{ T.fixed_label_desc }}</label>
+                            {{ form.description }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">{{ T.fixed_label_days }}</label>
+                            <div class="d-flex flex-wrap gap-2 mt-1">
+                                {% for checkbox in form.weekdays %}
+                                <div class="form-check form-check-inline me-0">
+                                    {{ checkbox.tag }}
+                                    <label class="form-check-label" for="{{ checkbox.id_for_label }}">
+                                        {{ checkbox.choice_label }}
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% if form.weekdays.errors %}
+                            <div class="text-danger" style="font-size:0.82rem;">{{ form.weekdays.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col">
+                                <label for="{{ form.start_time.id_for_label }}" class="form-label">{{ T.fixed_label_start }}</label>
+                                {{ form.start_time }}
+                            </div>
+                            <div class="col">
+                                <label for="{{ form.end_time.id_for_label }}" class="form-label">{{ T.fixed_label_end }}</label>
+                                {{ form.end_time }}
+                            </div>
+                        </div>
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger py-2">{{ form.non_field_errors }}</div>
+                        {% endif %}
+
+                        <button type="submit" class="btn btn-primary w-100">{{ T.fixed_add_btn }}</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Task list -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">{{ T.fixed_my_list }}</div>
+                <div class="card-body p-0">
+                    {% if tasks %}
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-3">{{ T.fixed_col_title }}</th>
+                                <th>{{ T.fixed_col_days }}</th>
+                                <th>{{ T.fixed_col_start }}</th>
+                                <th>{{ T.fixed_col_end }}</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for task in tasks %}
+                            <tr>
+                                <td class="ps-3">
+                                    <strong>{{ task.title }}</strong>
+                                    {% if task.description %}
+                                    <div class="text-muted" style="font-size:0.82rem;">{{ task.description }}</div>
+                                    {% endif %}
+                                </td>
+                                <td style="font-size:0.85rem;">{{ task.get_weekdays_display }}</td>
+                                <td>{{ task.start_time|time:"H:i" }}</td>
+                                <td>{{ task.end_time|time:"H:i" }}</td>
+                                <td>
+                                    <form method="post" action="{% url 'fixed_task_delete' task.pk %}"
+                                          onsubmit="return confirm('{{ T.fixed_delete_confirm }}')">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <div class="p-4 text-center text-muted">
+                        <i class="bi bi-inbox" style="font-size:2rem;"></i>
+                        <p class="mt-2 mb-0">{{ T.fixed_empty }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% block title %}{{ T.sched_title }} — MindCraft{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-start mb-1">
+        <div>
+            <h1 class="page-heading"><i class="bi bi-calendar2-week"></i> {{ T.sched_title }}</h1>
+            <p class="page-subheading">{{ T.sched_subtitle }}</p>
+        </div>
+        <a href="{% url 'flexible_tasks' %}" class="btn btn-outline-primary mt-1">
+            <i class="bi bi-list-check"></i> {{ T.sched_back_btn }}
+        </a>
+    </div>
+
+    <!-- Summary -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-4">
+            <div class="card stat-card">
+                <div class="stat-number">{{ total_scheduled }}</div>
+                <div class="stat-label">{{ T.sched_planned }}</div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="card stat-card green">
+                <div class="stat-number">{{ total_done }}</div>
+                <div class="stat-label">{{ T.sched_completed }}</div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="card stat-card orange">
+                <div class="stat-number">{{ total_remaining }}</div>
+                <div class="stat-label">{{ T.sched_remaining }}</div>
+            </div>
+        </div>
+    </div>
+
+    {% if grouped_sessions %}
+
+    {% for session_date, sessions in grouped_sessions %}
+    <div class="card mb-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>
+                <i class="bi bi-calendar3"></i>
+                <strong>{{ session_date|date:"l, d F Y" }}</strong>
+            </span>
+            <span class="badge bg-secondary">{{ sessions|length }} {{ T.sched_sessions_lbl }}</span>
+        </div>
+
+        <div class="card-body p-0">
+            <table class="table table-sm table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-3" style="width:50px;">{{ T.sched_col_num }}</th>
+                        <th>{{ T.sched_col_task }}</th>
+                        <th>{{ T.sched_col_start }}</th>
+                        <th>{{ T.sched_col_end }}</th>
+                        <th>{{ T.sched_col_duration }}</th>
+                        <th>{{ T.sched_col_status }}</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in sessions %}
+                    <tr {% if s.completed %}class="table-success"{% endif %}>
+                        <td class="ps-3 text-muted">{{ s.session_index }}</td>
+                        <td>
+                            {% if s.task %}
+                                <strong>{{ s.task.title }}</strong>
+                                <span class="badge priority-{{ s.task.urgency }} ms-1"
+                                      style="font-size:0.72rem;">
+                                    {{ s.task.get_urgency_display }}
+                                </span>
+                            {% else %}
+                                <span class="text-muted">{{ T.sched_free_session }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ s.start_time|time:"H:i" }}</td>
+                        <td>{{ s.end_time|time:"H:i" }}</td>
+                        <td>{{ s.duration_minutes }} {{ T.sched_min }}</td>
+                        <td>
+                            {% if s.completed %}
+                            <span class="badge bg-success">{{ T.sched_status_done }}</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ T.sched_status_pending }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if not s.completed %}
+                            <form method="post" action="{% url 'mark_session_done' s.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-success"
+                                        title="{{ T.sched_mark_done }}">
+                                    <i class="bi bi-check-lg"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endfor %}
+
+    {% else %}
+    <div class="card">
+        <div class="card-body text-center py-5 text-muted">
+            <i class="bi bi-calendar-x" style="font-size:3rem;"></i>
+            <h5 class="mt-3">{{ T.sched_empty_title }}</h5>
+            <p class="mb-3" style="font-size:0.9rem;">
+                {{ T.sched_empty_go }}
+                <a href="{% url 'flexible_tasks' %}">{{ T.sched_flexible_link }}</a>
+                {{ T.sched_empty_action }}
+            </p>
+            <a href="{% url 'flexible_tasks' %}" class="btn btn-primary">
+                <i class="bi bi-list-check"></i> {{ T.sched_go_btn }}
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

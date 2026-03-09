@@ -1,0 +1,348 @@
+/* MindCraft - Main Stylesheet */
+
+body {
+    background-color: #f4f6f9;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #333;
+}
+
+/* Navbar */
+.navbar {
+    background-color: #ffffff;
+    border-bottom: 1px solid #dee2e6;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.navbar-brand {
+    font-weight: 700;
+    font-size: 1.3rem;
+    color: #0d6efd !important;
+}
+
+.navbar-brand span {
+    color: #333;
+}
+
+.nav-link {
+    color: #555 !important;
+    font-size: 0.9rem;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    color: #0d6efd !important;
+}
+
+/* Main content */
+.main-content {
+    min-height: calc(100vh - 120px);
+    padding: 2rem 0;
+}
+
+/* Cards */
+.card {
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    box-shadow: none;
+    background-color: #ffffff;
+}
+
+.card-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+/* Stat cards on dashboard */
+.stat-card {
+    border-left: 4px solid #0d6efd;
+    padding: 1rem 1.25rem;
+}
+
+.stat-card .stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #0d6efd;
+    line-height: 1;
+}
+
+.stat-card .stat-label {
+    font-size: 0.85rem;
+    color: #6c757d;
+    margin-top: 0.25rem;
+}
+
+.stat-card.green { border-left-color: #198754; }
+.stat-card.green .stat-number { color: #198754; }
+
+.stat-card.orange { border-left-color: #fd7e14; }
+.stat-card.orange .stat-number { color: #fd7e14; }
+
+.stat-card.purple { border-left-color: #6f42c1; }
+.stat-card.purple .stat-number { color: #6f42c1; }
+
+/* Tables */
+.table th {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #6c757d;
+    font-weight: 600;
+    border-top: none;
+}
+
+.table td {
+    font-size: 0.9rem;
+    vertical-align: middle;
+}
+
+/* Badges */
+.badge {
+    font-size: 0.78rem;
+    font-weight: 500;
+}
+
+/* Priority badges */
+.priority-high { background-color: #dc3545 !important; }
+.priority-medium { background-color: #fd7e14 !important; }
+.priority-low { background-color: #198754 !important; }
+
+/* Status badges */
+.status-pending { background-color: #6c757d !important; }
+.status-in_progress { background-color: #0d6efd !important; }
+.status-done { background-color: #198754 !important; }
+
+/* Auth pages */
+.auth-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f4f6f9;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 420px;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 2rem;
+    background-color: #ffffff;
+}
+
+.auth-card h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #0d6efd;
+    margin-bottom: 0.25rem;
+}
+
+.auth-card .subtitle {
+    font-size: 0.9rem;
+    color: #6c757d;
+    margin-bottom: 1.5rem;
+}
+
+/* Timer */
+.timer-display {
+    font-size: 5rem;
+    font-weight: 700;
+    color: #0d6efd;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.05em;
+}
+
+.timer-color-work  { color: #0d6efd; }
+.timer-color-short { color: #198754; }
+.timer-color-long  { color: #fd7e14; }
+
+.timer-label {
+    font-size: 0.9rem;
+    color: #6c757d;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* Leaderboard */
+.leaderboard-row:first-child { background-color: #fff9e6; }
+.leaderboard-row:nth-child(2) { background-color: #f8f9fa; }
+.leaderboard-row:nth-child(3) { background-color: #fff4f0; }
+
+.rank-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+    background-color: #dee2e6;
+    color: #333;
+}
+
+.rank-badge.gold { background-color: #ffd700; color: #7a5f00; }
+.rank-badge.silver { background-color: #c0c0c0; color: #444; }
+.rank-badge.bronze { background-color: #cd7f32; color: #fff; }
+
+/* Page heading */
+.page-heading {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 0.25rem;
+}
+
+.page-subheading {
+    font-size: 0.9rem;
+    color: #6c757d;
+    margin-bottom: 1.5rem;
+}
+
+/* Footer */
+footer {
+    background-color: #ffffff;
+    border-top: 1px solid #dee2e6;
+    padding: 1rem 0;
+    font-size: 0.85rem;
+    color: #6c757d;
+    text-align: center;
+}
+
+/* Form helpers */
+.form-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #444;
+}
+
+/* Dashboard — today card highlight (task group card with a green border) */
+.border-success {
+    border-color: #198754 !important;
+}
+
+/* Dashboard — XP progress bar capped at 100% in template via widthratio */
+/* (no extra CSS needed; Bootstrap handles .progress-bar) */
+
+/* Calendar — today row highlight */
+.today-card {
+    border-color: #0d6efd;
+}
+
+.today-card-header {
+    background-color: #e8f0fe;
+    color: #0d6efd;
+}
+
+/* Calendar — fixed task row subtle background */
+.fixed-task-row {
+    background-color: #fafafa;
+}
+
+/* Small "Start" button variant used in calendar table */
+.btn-xs {
+    padding: 2px 8px;
+    font-size: 0.75rem;
+    border-radius: 4px;
+}
+
+/* Alerts */
+.alert {
+    font-size: 0.9rem;
+    border-radius: 5px;
+}
+
+/* Sidebar nav on pages */
+.side-nav .nav-link {
+    border-radius: 5px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
+    color: #444 !important;
+}
+
+.side-nav .nav-link:hover,
+.side-nav .nav-link.active {
+    background-color: #e8f0fe;
+    color: #0d6efd !important;
+}
+
+.side-nav .nav-link i {
+    width: 20px;
+    text-align: center;
+    margin-right: 6px;
+}
+
+/* ── Tic-Tac-Toe break game ──────────────────────────────────────────────── */
+.ttt-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 72px);
+    grid-template-rows:    repeat(3, 72px);
+    gap: 4px;
+    width: fit-content;
+}
+
+.ttt-cell {
+    width: 72px;
+    height: 72px;
+    border: 2px solid #dee2e6;
+    border-radius: 4px;
+    background: #ffffff;
+    font-size: 1.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.ttt-cell:hover:not(.ttt-taken) {
+    background-color: #f0f4ff;
+    border-color: #93b4f8;
+}
+
+.ttt-cell.ttt-x     { color: #0d6efd; }
+.ttt-cell.ttt-o     { color: #dc3545; }
+.ttt-cell.ttt-taken { cursor: default; }
+
+/* ── FullCalendar overrides ──────────────────────────────────────────────── */
+
+/* Toolbar buttons — match Bootstrap primary */
+.fc .fc-button-primary {
+    background-color: #0d6efd;
+    border-color:     #0d6efd;
+    font-size:        0.85rem;
+}
+.fc .fc-button-primary:hover {
+    background-color: #0b5ed7;
+    border-color:     #0a58ca;
+}
+.fc .fc-button-primary:not(:disabled).fc-button-active,
+.fc .fc-button-primary:not(:disabled):active {
+    background-color: #0a58ca;
+    border-color:     #0a53be;
+}
+.fc .fc-button-primary:disabled {
+    background-color: #86b3f8;
+    border-color:     #86b3f8;
+}
+
+/* Title font */
+.fc .fc-toolbar-title {
+    font-size:   1.1rem;
+    font-weight: 600;
+    color:       #333;
+}
+
+/* Today column highlight — subtle blue tint */
+.fc .fc-day-today {
+    background-color: #f0f4ff !important;
+}
+
+/* Calendar legend dot */
+.cal-legend-dot {
+    display:       inline-block;
+    width:         10px;
+    height:        10px;
+    border-radius: 50%;
+    margin-right:  4px;
+    vertical-align: middle;
+}

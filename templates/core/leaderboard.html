@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}{{ T.lb_title }} — MindCraft{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="page-heading"><i class="bi bi-trophy"></i> {{ T.lb_title }}</h1>
+    <p class="page-subheading">{{ T.lb_subtitle }}</p>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">{{ T.lb_header }}</div>
+                <div class="card-body p-0">
+                    {% if profiles %}
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-3" style="width:60px;">{{ T.lb_col_rank }}</th>
+                                <th>{{ T.lb_col_user }}</th>
+                                <th>{{ T.lb_col_level }}</th>
+                                <th class="text-end">{{ T.lb_col_minutes }}</th>
+                                <th class="text-end pe-3">{{ T.lb_col_xp }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in profiles %}
+                            <tr class="leaderboard-row">
+                                <td class="ps-3">
+                                    {% if forloop.counter == 1 %}
+                                    <span class="rank-badge gold">1</span>
+                                    {% elif forloop.counter == 2 %}
+                                    <span class="rank-badge silver">2</span>
+                                    {% elif forloop.counter == 3 %}
+                                    <span class="rank-badge bronze">3</span>
+                                    {% else %}
+                                    <span class="rank-badge">{{ forloop.counter }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <strong>{{ p.user.username }}</strong>
+                                    {% if p.user == request.user %}
+                                    <span class="badge bg-primary ms-1" style="font-size:0.72rem;">{{ T.lb_you }}</span>
+                                    {% endif %}
+                                    {% if p.streak > 0 %}
+                                    <span class="text-muted ms-2" style="font-size:0.78rem;"
+                                          title="{{ p.streak }} {{ T.lb_streak_title }}">
+                                        <i class="bi bi-fire"></i> {{ p.streak }}
+                                    </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-secondary">Lv {{ p.level }}</span>
+                                </td>
+                                <td class="text-end">
+                                    <strong>{{ p.total_pomodoro_minutes }}</strong>
+                                    <small class="text-muted">{{ T.lb_min }}</small>
+                                </td>
+                                <td class="text-end pe-3">
+                                    <span class="text-muted">{{ p.xp }} xp</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <div class="p-4 text-center text-muted">
+                        <i class="bi bi-trophy" style="font-size:2rem;"></i>
+                        <p class="mt-2 mb-0">{{ T.lb_empty }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="mt-3 text-muted" style="font-size:0.85rem;">
+                <i class="bi bi-info-circle"></i>
+                {{ T.lb_info_pomodoro }}
+                &nbsp;|&nbsp;
+                {{ T.lb_info_task }}
+                &nbsp;|&nbsp;
+                {{ T.lb_info_formula }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

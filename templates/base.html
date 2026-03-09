@@ -1,0 +1,137 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="{{ LANG|default:'en' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MindCraft{% endblock %}</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="{% static 'css/style.css' %}" rel="stylesheet">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+{% if user.is_authenticated %}
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'dashboard' %}">
+            Mind<span>Craft</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarMain">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+                       href="{% url 'dashboard' %}">
+                        <i class="bi bi-grid"></i> {{ T.nav_home }}
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'fixed_tasks' %}active{% endif %}"
+                       href="{% url 'fixed_tasks' %}">
+                        <i class="bi bi-pin-angle"></i> {{ T.nav_fixed }}
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'flexible_tasks' %}active{% endif %}"
+                       href="{% url 'flexible_tasks' %}">
+                        <i class="bi bi-list-check"></i> {{ T.nav_flexible }}
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'calendar' %}active{% endif %}"
+                       href="{% url 'calendar' %}">
+                        <i class="bi bi-calendar3"></i> {{ T.nav_calendar }}
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'schedule' %}active{% endif %}"
+                       href="{% url 'schedule' %}">
+                        <i class="bi bi-calendar2-week"></i> {{ T.nav_schedule }}
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'timer' %}active{% endif %}"
+                       href="{% url 'timer' %}">
+                        <i class="bi bi-stopwatch"></i> {{ T.nav_timer }}
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'analytics' %}active{% endif %}"
+                       href="{% url 'analytics' %}">
+                        <i class="bi bi-bar-chart-line"></i> {{ T.nav_analytics }}
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'leaderboard' %}active{% endif %}"
+                       href="{% url 'leaderboard' %}">
+                        <i class="bi bi-trophy"></i> {{ T.nav_leaderboard }}
+                    </a>
+                </li>
+            </ul>
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle"></i> {{ user.username }}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li>
+                            <a class="dropdown-item" href="{% url 'profile' %}">
+                                <i class="bi bi-person"></i> {{ T.nav_profile }}
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item text-danger" href="{% url 'logout' %}">
+                                <i class="bi bi-box-arrow-right"></i> {{ T.nav_logout }}
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+{% endif %}
+
+<!-- Messages -->
+{% if messages %}
+<div class="container mt-2">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Main Content -->
+<main class="{% if user.is_authenticated %}main-content{% endif %}">
+    {% block content %}{% endblock %}
+</main>
+
+<!-- Footer -->
+{% if user.is_authenticated %}
+<footer>
+    <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span>{{ T.footer_text }} &copy; 2025</span>
+        <a href="{% url 'terms' %}" style="font-size:0.82rem; color:inherit; opacity:0.7;">
+            Пайдалану шарттары
+        </a>
+    </div>
+</footer>
+{% endif %}
+
+<!-- Bootstrap 5 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+{% block title %}{{ T.prof_title }} — MindCraft{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="page-heading"><i class="bi bi-person-circle"></i> {{ T.prof_title }}</h1>
+    <p class="page-subheading">{{ T.prof_subtitle }}</p>
+
+    <div class="row g-4">
+
+        <!-- ── Profile card ── -->
+        <div class="col-lg-4">
+            <div class="card text-center">
+                <div class="card-body py-4">
+
+                    <div class="mb-3">
+                        <i class="bi bi-person-circle" style="font-size:4rem; color:#0d6efd;"></i>
+                    </div>
+                    <h5 class="mb-1">{{ user.username }}</h5>
+                    <p class="text-muted mb-3" style="font-size:0.9rem;">{{ user.email }}</p>
+
+                    <!-- Level + XP progress bar -->
+                    <div class="mb-3 text-start">
+                        <div class="d-flex justify-content-between mb-1" style="font-size:0.82rem;">
+                            <span class="fw-semibold">{{ T.prof_level }} {{ profile.level }}</span>
+                            <span class="text-muted">
+                                {{ profile.xp }} / {{ xp_next_level }} XP
+                            </span>
+                        </div>
+                        <div class="progress" style="height:8px;">
+                            <div class="progress-bar bg-primary" role="progressbar"
+                                 style="width:{{ progress_pct }}%"
+                                 aria-valuenow="{{ progress_pct }}"
+                                 aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                        <div class="text-muted mt-1" style="font-size:0.78rem;">
+                            {{ T.prof_next_level_xp }} {{ xp_next_level }} {{ T.prof_xp_from }}
+                        </div>
+                    </div>
+
+                    <!-- Stats row -->
+                    <div class="d-flex justify-content-center gap-4 mt-2">
+                        <div class="text-center">
+                            <div style="font-size:1.4rem; font-weight:700; color:#fd7e14;">
+                                {{ profile.streak }}
+                            </div>
+                            <div style="font-size:0.78rem; color:#6c757d;">
+                                <i class="bi bi-fire"></i> {{ T.prof_streak }}
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <div style="font-size:1.4rem; font-weight:700; color:#198754;">
+                                {{ profile.total_pomodoro_minutes }}
+                            </div>
+                            <div style="font-size:0.78rem; color:#6c757d;">
+                                <i class="bi bi-stopwatch"></i> {{ T.prof_focus_min }}
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <div style="font-size:1.4rem; font-weight:700; color:#0d6efd;">
+                                {{ profile.xp }}
+                            </div>
+                            <div style="font-size:0.78rem; color:#6c757d;">
+                                <i class="bi bi-star"></i> {{ T.prof_xp }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr>
+                    <div class="text-start">
+                        <small class="text-muted">{{ T.prof_join }}</small>
+                        <div style="font-size:0.9rem;">{{ user.date_joined|date:"d F Y" }}</div>
+                    </div>
+                    {% if profile.bio %}
+                    <div class="text-start mt-2">
+                        <small class="text-muted">{{ T.prof_bio }}</small>
+                        <div style="font-size:0.9rem;">{{ profile.bio }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Edit form + stats ── -->
+        <div class="col-lg-8">
+
+            <!-- Language selector -->
+            <div class="card mb-4">
+                <div class="card-header">{{ T.prof_lang_header }}</div>
+                <div class="card-body">
+                    <p class="text-muted mb-3" style="font-size:0.88rem;">{{ T.prof_lang_label }}</p>
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="bio" value="{{ profile.bio }}">
+                        <div class="d-flex gap-2">
+                            <button type="submit" name="language" value="en"
+                                    class="btn {% if profile.language == 'en' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                                🇬🇧 English
+                            </button>
+                            <button type="submit" name="language" value="kk"
+                                    class="btn {% if profile.language == 'kk' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                                🇰🇿 Қазақша
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Edit profile form -->
+            <div class="card">
+                <div class="card-header">{{ T.prof_edit_header }}</div>
+                <div class="card-body">
+                    {% if messages %}
+                    {% for msg in messages %}
+                    <div class="alert alert-success py-2 mb-3" style="font-size:0.88rem;">
+                        {{ msg }}
+                    </div>
+                    {% endfor %}
+                    {% endif %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="language" value="{{ profile.language }}">
+                        <div class="mb-3">
+                            <label class="form-label">{{ T.prof_username }}</label>
+                            <input type="text" class="form-control" value="{{ user.username }}" disabled>
+                            <div class="form-text">{{ T.prof_username_hint }}</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">{{ T.prof_email }}</label>
+                            <input type="email" class="form-control" value="{{ user.email }}" disabled>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">{{ T.prof_bio_label }}</label>
+                            <textarea name="bio" class="form-control" rows="3"
+                                      placeholder="{{ T.prof_bio_placeholder }}">{{ profile.bio }}</textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">{{ T.prof_save_btn }}</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Statistics -->
+            <div class="card mt-4">
+                <div class="card-header">{{ T.prof_stats_header }}</div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-sm-3">
+                            <div class="card stat-card text-center py-3">
+                                <div class="stat-number">{{ user.fixed_tasks.count }}</div>
+                                <div class="stat-label">{{ T.prof_fixed_label }}</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="card stat-card orange text-center py-3">
+                                <div class="stat-number">{{ user.flexible_tasks.count }}</div>
+                                <div class="stat-label">{{ T.prof_flexible_label }}</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="card stat-card green text-center py-3">
+                                <div class="stat-number">{{ completed_tasks }}</div>
+                                <div class="stat-label">{{ T.prof_completed_label }}</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="card stat-card purple text-center py-3">
+                                <div class="stat-number">{{ total_sessions }}</div>
+                                <div class="stat-label">{{ T.prof_sessions_label }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Level thresholds table -->
+            <div class="card mt-4">
+                <div class="card-header">{{ T.prof_level_table }}</div>
+                <div class="card-body p-0">
+                    <table class="table table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-3">{{ T.prof_col_level }}</th>
+                                <th>{{ T.prof_col_xp }}</th>
+                                <th>{{ T.prof_col_sessions }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in level_table %}
+                            <tr {% if row.level == profile.level %}class="table-primary"{% endif %}>
+                                <td class="ps-3 fw-semibold">{{ row.level }}</td>
+                                <td>{{ row.xp_required }} XP</td>
+                                <td class="text-muted">≈ {{ row.sessions }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

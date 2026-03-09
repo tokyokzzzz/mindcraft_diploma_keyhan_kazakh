@@ -1,0 +1,39 @@
+version: '3.9'
+
+services:
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: mindcraft
+      POSTGRES_USER: mindcraft
+      POSTGRES_PASSWORD: "7001070036"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mindcraft -d mindcraft"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      DEBUG: "False"
+      SECRET_KEY: "change-this-secret-key-before-deploying-to-aws"
+      DB_NAME: mindcraft
+      DB_USER: mindcraft
+      DB_PASSWORD: "7001070036"
+      DB_HOST: db
+      DB_PORT: "5432"
+      ALLOWED_HOSTS: "localhost,127.0.0.1"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

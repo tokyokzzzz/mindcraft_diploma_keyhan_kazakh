@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+{% block title %}{{ T.dash_title }} — MindCraft{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    <!-- Date + greeting -->
+    <div class="mb-4">
+        <p class="text-muted mb-0" style="font-size:0.88rem;">
+            {{ today|date:"l, d F Y" }}
+        </p>
+        <h1 class="page-heading mb-0">{{ user.username }}</h1>
+        <p class="page-subheading">
+            {% if total_today == 0 and not today_fixed %}
+                {{ T.dash_no_tasks }}
+                <a href="{% url 'flexible_tasks' %}">{{ T.dash_go_flexible }}</a>
+                {{ T.dash_make_schedule }}
+            {% elif remaining_today == 0 and total_today > 0 %}
+                {{ T.dash_all_done_pre }} {{ total_today }} {{ T.dash_all_done_post }}
+            {% else %}
+                {{ T.dash_remaining_pre }} {{ remaining_today }} {{ T.dash_remaining_post }}
+            {% endif %}
+        </p>
+    </div>
+
+    <!-- Summary cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-4">
+            <div class="card stat-card text-center py-3">
+                <div class="stat-number">{{ total_today }}</div>
+                <div class="stat-label">{{ T.dash_planned }}</div>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="card stat-card green text-center py-3">
+                <div class="stat-number">{{ completed_today }}</div>
+                <div class="stat-label">{{ T.dash_completed }}</div>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="card stat-card orange text-center py-3">
+                <div class="stat-number">{{ remaining_today }}</div>
+                <div class="stat-label">{{ T.dash_remaining_label }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Left column: sessions -->
+        <div class="col-lg-8">
+
+            {% if today_task_groups %}
+            <h6 class="text-muted text-uppercase mb-2" style="font-size:0.78rem; letter-spacing:.05em;">
+                {{ T.dash_today_sessions }}
+            </h6>
+
+            {% for group in today_task_groups %}
+            <div class="card mb-3 {% if group.done == group.total and group.total > 0 %}border-success{% endif %}">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            {% if group.task %}
+                            <h6 class="mb-1 fw-semibold">{{ group.task.title }}</h6>
+                            <span class="badge priority-{{ group.task.urgency }} me-1">
+                                {{ group.task.get_urgency_display }}
+                            </span>
+                            <span class="badge bg-light text-dark border">
+                                {{ group.task.get_status_display }}
+                            </span>
+                            {% else %}
+                            <h6 class="mb-1 fw-semibold text-muted">{{ T.dash_free_sessions }}</h6>
+                            {% endif %}
+                        </div>
+                        <div class="text-end">
+                            <span class="text-muted" style="font-size:0.85rem;">
+                                {{ group.done }}/{{ group.total }} {{ T.dash_done_of }}
+                            </span>
+                            {% if group.task %}
+                            <div class="mt-1">
+                                <a href="{% url 'timer' %}?task={{ group.task.pk }}"
+                                   class="btn btn-sm btn-primary">
+                                    <i class="bi bi-play-fill"></i> {{ T.dash_start }}
+                                </a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Progress bar -->
+                    <div class="progress mt-2" style="height:5px;">
+                        {% if group.total > 0 %}
+                        <div class="progress-bar bg-success" role="progressbar"
+                             style="width:{% widthratio group.done group.total 100 %}%">
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Time badges -->
+                    <div class="mt-2 d-flex flex-wrap gap-1">
+                        {% for s in group.sessions %}
+                        <span class="badge {% if s.completed %}bg-success{% else %}bg-light text-dark border{% endif %}"
+                              style="font-size:0.78rem;">
+                            {{ s.start_time|time:"H:i" }}–{{ s.end_time|time:"H:i" }}
+                            {% if s.completed %}<i class="bi bi-check"></i>{% endif %}
+                        </span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+
+            {% else %}
+            <div class="card">
+                <div class="card-body text-center py-4 text-muted">
+                    <i class="bi bi-calendar-check" style="font-size:2rem;"></i>
+                    <p class="mt-2 mb-2" style="font-size:0.9rem;">
+                        {{ T.dash_no_sessions }}
+                    </p>
+                    <a href="{% url 'flexible_tasks' %}" class="btn btn-sm btn-outline-primary">
+                        {{ T.dash_make_schedule_btn }}
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Today's fixed tasks -->
+            {% if today_fixed %}
+            <h6 class="text-muted text-uppercase mb-2 mt-4" style="font-size:0.78rem; letter-spacing:.05em;">
+                {{ T.dash_today_fixed }}
+            </h6>
+            {% for ft in today_fixed %}
+            <div class="card mb-2">
+                <div class="card-body py-2 px-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="fw-semibold" style="font-size:0.95rem;">{{ ft.title }}</span>
+                        {% if ft.description %}
+                        <span class="text-muted ms-2" style="font-size:0.82rem;">{{ ft.description }}</span>
+                        {% endif %}
+                    </div>
+                    <span class="text-muted" style="font-size:0.85rem; white-space:nowrap;">
+                        {{ ft.start_time|time:"H:i" }} – {{ ft.end_time|time:"H:i" }}
+                    </span>
+                </div>
+            </div>
+            {% endfor %}
+            {% endif %}
+
+        </div>
+
+        <!-- Right column -->
+        <div class="col-lg-4">
+
+            <!-- XP / Level card -->
+            <div class="card mb-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span style="font-size:0.85rem; font-weight:600;">
+                            {{ T.dash_level }} {{ profile.level }}
+                        </span>
+                        <span class="text-muted" style="font-size:0.82rem;">
+                            {{ profile.xp }} XP
+                        </span>
+                    </div>
+                    <div class="progress" style="height:6px;">
+                        <div class="progress-bar bg-primary" role="progressbar"
+                             style="width:{% widthratio profile.xp|add:0 100 100 %}%">
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between mt-2" style="font-size:0.8rem; color:#6c757d;">
+                        <span><i class="bi bi-fire"></i> {{ profile.streak }} {{ T.dash_day_streak }}</span>
+                        <span><i class="bi bi-stopwatch"></i> {{ profile.total_pomodoro_minutes }} {{ T.dash_focus_min }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick links -->
+            <div class="card">
+                <div class="card-header" style="font-size:0.88rem;">{{ T.dash_quick_links }}</div>
+                <div class="list-group list-group-flush">
+                    <a href="{% url 'timer' %}" class="list-group-item list-group-item-action"
+                       style="font-size:0.88rem;">
+                        <i class="bi bi-stopwatch me-2"></i>{{ T.dash_start_pomodoro }}
+                    </a>
+                    <a href="{% url 'schedule' %}" class="list-group-item list-group-item-action"
+                       style="font-size:0.88rem;">
+                        <i class="bi bi-calendar2-week me-2"></i>{{ T.dash_full_schedule }}
+                    </a>
+                    <a href="{% url 'calendar' %}" class="list-group-item list-group-item-action"
+                       style="font-size:0.88rem;">
+                        <i class="bi bi-calendar3 me-2"></i>{{ T.dash_week_view }}
+                    </a>
+                    <a href="{% url 'flexible_tasks' %}" class="list-group-item list-group-item-action"
+                       style="font-size:0.88rem;">
+                        <i class="bi bi-list-check me-2"></i>{{ T.dash_manage_tasks }}
+                    </a>
+                    <a href="{% url 'analytics' %}" class="list-group-item list-group-item-action"
+                       style="font-size:0.88rem;">
+                        <i class="bi bi-bar-chart-line me-2"></i>{{ T.dash_analytics }}
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

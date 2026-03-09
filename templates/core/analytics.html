@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% block title %}{{ T.analytics_title }} — MindCraft{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="page-heading"><i class="bi bi-bar-chart-line"></i> {{ T.analytics_title }}</h1>
+    <p class="page-subheading">{{ T.analytics_subtitle }}</p>
+
+    <div class="row g-4">
+
+        <!-- Chart 1: Sessions per day -->
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-calendar-check"></i>
+                    {{ T.analytics_chart1_header }}
+                </div>
+                <div class="card-body">
+                    <canvas id="chartSessions" height="90"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart 2: Minutes per task -->
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-clock-history"></i>
+                    {{ T.analytics_chart2_header }}
+                </div>
+                <div class="card-body">
+                    {% if task_values != "[]" %}
+                    <canvas id="chartTasks" height="90"></canvas>
+                    {% else %}
+                    <div class="text-center text-muted py-4" style="font-size:0.9rem;">
+                        <i class="bi bi-inbox" style="font-size:2rem;"></i>
+                        <p class="mt-2 mb-0">{{ T.analytics_empty }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+
+    var chart1X     = '{{ T.analytics_chart1_x }}';
+    var chart1Y     = '{{ T.analytics_chart1_y }}';
+    var chart1Label = '{{ T.analytics_chart1_label }}';
+    var chart2X     = '{{ T.analytics_chart2_x }}';
+    var chart2Y     = '{{ T.analytics_chart2_y }}';
+    var chart2Label = '{{ T.analytics_chart2_label }}';
+
+    // ── Chart 1: Completed sessions per day ───────────────────────────────────
+    var dayLabels  = {{ day_labels|safe }};
+    var dayValues  = {{ day_values|safe }};
+
+    new Chart(document.getElementById('chartSessions'), {
+        type: 'bar',
+        data: {
+            labels: dayLabels,
+            datasets: [{
+                label: chart1Label,
+                data:  dayValues,
+                backgroundColor: 'rgba(13, 110, 253, 0.65)',
+                borderColor:     'rgba(13, 110, 253, 0.9)',
+                borderWidth: 1,
+                borderRadius: 3,
+            }],
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false },
+                title:  { display: false },
+            },
+            scales: {
+                x: {
+                    title: { display: true, text: chart1X },
+                    ticks: { maxTicksLimit: 15 },
+                },
+                y: {
+                    title:       { display: true, text: chart1Y },
+                    beginAtZero: true,
+                    ticks:       { stepSize: 1 },
+                },
+            },
+        },
+    });
+
+    // ── Chart 2: Focus minutes by task ────────────────────────────────────────
+    var taskLabels = {{ task_labels|safe }};
+    var taskValues = {{ task_values|safe }};
+
+    if (taskLabels.length > 0) {
+        new Chart(document.getElementById('chartTasks'), {
+            type: 'bar',
+            data: {
+                labels: taskLabels,
+                datasets: [{
+                    label: chart2Label,
+                    data:  taskValues,
+                    backgroundColor: 'rgba(25, 135, 84, 0.65)',
+                    borderColor:     'rgba(25, 135, 84, 0.9)',
+                    borderWidth: 1,
+                    borderRadius: 3,
+                }],
+            },
+            options: {
+                indexAxis: 'y',       // horizontal bars — better for long task names
+                responsive: true,
+                plugins: {
+                    legend: { display: false },
+                },
+                scales: {
+                    x: {
+                        title:       { display: true, text: chart2X },
+                        beginAtZero: true,
+                    },
+                    y: {
+                        title: { display: true, text: chart2Y },
+                    },
+                },
+            },
+        });
+    }
+
+}());
+</script>
+{% endblock %}

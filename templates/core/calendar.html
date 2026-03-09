@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+{% block title %}{{ T.cal_title }} — MindCraft{% endblock %}
+
+{% block extra_head %}
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.css" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <div>
+            <h1 class="page-heading mb-0"><i class="bi bi-calendar3"></i> {{ T.cal_title }}</h1>
+            <p class="page-subheading mb-0">{{ T.cal_subtitle }}</p>
+        </div>
+        <a href="{% url 'schedule' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-list-ul"></i> {{ T.cal_session_list }}
+        </a>
+    </div>
+
+    <!-- Legend -->
+    <div class="d-flex flex-wrap gap-3 mb-3" style="font-size:0.83rem;">
+        <span><span class="cal-legend-dot" style="background:#0d6efd;"></span> {{ T.cal_legend_planned }}</span>
+        <span><span class="cal-legend-dot" style="background:#198754;"></span> {{ T.cal_legend_completed }}</span>
+        <span><span class="cal-legend-dot" style="background:#6c757d;"></span> {{ T.cal_legend_fixed }}</span>
+        <span><span class="cal-legend-dot" style="background:#fd7e14;"></span> {{ T.cal_legend_deadline }}</span>
+    </div>
+
+    <!-- Calendar card -->
+    <div class="card">
+        <div class="card-body p-3">
+            <div id="calendar"></div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Event detail modal -->
+<div class="modal fade" id="eventModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header py-2 px-3">
+                <h6 class="modal-title mb-0" id="modalTitle"></h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+            </div>
+            <div class="modal-body px-3 py-2" id="modalBody"
+                 style="font-size:0.88rem;">
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+<script>
+var calStrings = {
+    today:          '{{ T.cal_today }}',
+    month:          '{{ T.cal_month }}',
+    week:           '{{ T.cal_week }}',
+    day:            '{{ T.cal_day }}',
+    fixedBadge:     '{{ T.cal_fixed_badge }}',
+    completedBadge: '{{ T.cal_completed_badge }}',
+    plannedBadge:   '{{ T.cal_planned_badge }}',
+    deadlineBadge:  '{{ T.cal_deadline_badge }}',
+    hoursLabel:     '{{ T.cal_hours_label }}',
+};
+document.addEventListener('DOMContentLoaded', function () {
+
+    var calendarEl = document.getElementById('calendar');
+    var eventModal = new bootstrap.Modal(document.getElementById('eventModal'));
+
+    var calendar = new FullCalendar.Calendar(calendarEl, {
+
+        // ── Layout ────────────────────────────────────────────────────────────
+        initialView:  'timeGridWeek',
+        firstDay:     1,              // week starts on Monday
+        height:       'auto',
+        nowIndicator: true,
+        slotMinTime:  '06:00:00',
+        slotMaxTime:  '23:00:00',
+
+        // ── Toolbar ───────────────────────────────────────────────────────────
+        headerToolbar: {
+            left:   'prev,next today',
+            center: 'title',
+            right:  'dayGridMonth,timeGridWeek,timeGridDay',
+        },
+        buttonText: {
+            today: calStrings.today,
+            month: calStrings.month,
+            week:  calStrings.week,
+            day:   calStrings.day,
+        },
+
+        // ── Event source — loaded via AJAX ────────────────────────────────────
+        events: '{% url "calendar_events_api" %}',
+
+        // ── Event click: populate and show modal ──────────────────────────────
+        eventClick: function (info) {
+            var ev    = info.event;
+            var props = ev.extendedProps;
+
+            document.getElementById('modalTitle').textContent = ev.title;
+
+            var html = '';
+            if (props.type === 'fixed') {
+                html += '<span class="badge bg-secondary">' + calStrings.fixedBadge + '</span><br>';
+                html += '<div class="mt-2">'
+                      + '<i class="bi bi-clock me-1 text-muted"></i>'
+                      + props.timeRange
+                      + '</div>';
+                if (props.description) {
+                    html += '<p class="text-muted mt-2 mb-0">' + props.description + '</p>';
+                }
+            } else if (props.type === 'flexible') {
+                html += '<span class="badge bg-warning text-dark">' + calStrings.deadlineBadge + '</span>';
+                html += ' <span class="badge bg-secondary">' + props.urgency + '</span><br>';
+                html += '<div class="mt-2">'
+                      + '<i class="bi bi-hourglass-split me-1 text-muted"></i>'
+                      + calStrings.hoursLabel + ': ' + props.totalHours + ' h'
+                      + '</div>';
+                if (props.description) {
+                    html += '<p class="text-muted mt-2 mb-0">' + props.description + '</p>';
+                }
+            } else {
+                var badgeClass = props.completed ? 'bg-success' : 'bg-primary';
+                var badgeText  = props.completed ? calStrings.completedBadge : calStrings.plannedBadge;
+                html += '<span class="badge ' + badgeClass + '">' + badgeText + '</span><br>';
+                html += '<div class="mt-2">'
+                      + '<i class="bi bi-clock me-1 text-muted"></i>'
+                      + props.timeRange
+                      + '</div>';
+            }
+
+            document.getElementById('modalBody').innerHTML = html;
+            eventModal.show();
+        },
+
+    });
+
+    calendar.render();
+});
+</script>
+{% endblock %}
